@@ -4,6 +4,14 @@ on:
   push:
   pull_request:
 
+env:
+  # The simulator version is part of the experiment: ngspice 42 (Ubuntu's
+  # package) handles the noise sources of TI's models differently and gives
+  # 3500x too much noise. Results in this repository are made with ngspice 47.
+  NGSPICE_VERSION: "47"
+  NGSPICE_MD5: "ae9626cb4631ce90241a400aef42bf40"  # SourceForge RSS feed
+  NGSPICE_PREFIX: ${{ github.workspace }}/../ngspice-install
+
 jobs:
   pytest-ngspice:
     runs-on: ubuntu-24.04
@@ -14,11 +22,33 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install ngspice
+      - name: Cache ngspice build
+        id: ngspice-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.NGSPICE_PREFIX }}
+          key: ngspice-${{ env.NGSPICE_VERSION }}-ubuntu-24.04-v1
+
+      - name: Build ngspice from source
+        if: steps.ngspice-cache.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update
-          sudo apt-get install -y ngspice
-          ngspice --version | head -n 3
+          sudo apt-get install -y build-essential bison flex
+          cd "$RUNNER_TEMP"
+          curl -sSL -o ngspice.tar.gz \
+            "https://sourceforge.net/projects/ngspice/files/ng-spice-rework/${NGSPICE_VERSION}/ngspice-${NGSPICE_VERSION}.tar.gz/download"
+          echo "${NGSPICE_MD5}  ngspice.tar.gz" | md5sum -c -
+          tar -xzf ngspice.tar.gz
+          cd "ngspice-${NGSPICE_VERSION}"
+          ./configure --prefix="$NGSPICE_PREFIX" --with-x=no --with-readline=no \
+                      --enable-xspice --enable-cider --disable-debug
+          make -j"$(nproc)"
+          make install
+
+      - name: Put ngspice on the PATH
+        run: |
+          echo "$NGSPICE_PREFIX/bin" >> "$GITHUB_PATH"
+          "$NGSPICE_PREFIX/bin/ngspice" --version | head -n 3
 
       - name: Install Python dependencies
         run: pip install -r requirements-dev.txt

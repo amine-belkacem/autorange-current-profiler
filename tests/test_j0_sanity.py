@@ -47,6 +47,15 @@ def sweep():
     )
 
 
+def test_simulator_version():
+    # The vendor models behave differently across ngspice versions (v42
+    # inflates their noise 3500x), so the version is checked, not assumed.
+    found = ngspice.version()
+    assert found >= ngspice.MIN_VERSION, (
+        f"ECHEC version de ngspice: obtenu={found} attendu>={ngspice.MIN_VERSION}"
+    )
+
+
 def test_sweep_has_expected_points(sweep):
     check_close("nombre de points", len(sweep["scale"]), EXPECTED_POINTS, abs_=0.5)
     check_close("dernier point du balayage (A)", sweep["scale"][-1], SWEEP_STOP_A, rel=1e-12)

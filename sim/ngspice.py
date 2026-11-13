@@ -63,6 +63,22 @@ def find_ngspice() -> Path:
     )
 
 
+# Results in this repository were produced with this version. ngspice 42
+# gives 3500x too much noise on TI's models, so older versions are refused.
+MIN_VERSION = 47
+
+
+def version() -> int:
+    """Major version of the ngspice found by `find_ngspice` (e.g. 47)."""
+    proc = subprocess.run(
+        [str(find_ngspice()), "--version"], capture_output=True, text=True, timeout=30
+    )
+    match = re.search(r"ngspice-(\d+)", proc.stdout + proc.stderr)
+    if not match:
+        raise SimulationError(f"cannot read the ngspice version from:\n{proc.stdout}")
+    return int(match.group(1))
+
+
 def _build_deck(netlist: str, commands: str, vectors: list[str]) -> str:
     """Insert a .control block that runs `commands` and dumps `vectors`."""
     lines = netlist.rstrip().splitlines()
