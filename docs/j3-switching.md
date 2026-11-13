@@ -59,7 +59,7 @@ R4 is never bypassed, so the current never stops flowing through a measured shun
 
 ### Gate charge injection
 
-When the gates charge, that charge comes back through the sources. During about 40 ns, R4 carries up to 2.9 A that the DUT supply did not deliver (the supply even sinks current for a moment). The net charge is **40 nC per up-range**: 0.013 % of a 1 ms burst at 300 mA, and it ends up in the DUT capacitor, so over a long window it cancels out. The same effect at the other polarity puts about −650 mV across R1 and R2 for a few ns. The MOSFET body diodes clamp it. I still have to check this against the INA190's absolute maximum differential input.
+When the gates charge, that charge comes back through the sources. During about 40 ns, R4 carries up to 2.9 A that the DUT supply did not deliver (the supply even sinks current for a moment). The net charge is **40 nC per up-range**: 0.013 % of a 1 ms burst at 300 mA, and it ends up in the DUT capacitor, so over a long window it cancels out. The same effect at the other polarity puts about −650 mV across R1 and R2 for a few ns. The MOSFET body diodes clamp it. The INA190 allows ±42 V between its inputs (SBOS863D, absolute maximum ratings), so this is harmless (checked in J5).
 
 ## T6: down-range, and why the CLR pulse has a minimum length
 
@@ -95,7 +95,7 @@ Each of these took real time, and each is now in the code with a comment:
 
 - The threshold source: an ideal 45 mV is easy in simulation. On the board it has to stay 45 mV below a node that moves between 1.8 and 3.6 V (J7).
 - The clamp diode: a real part and its model, now with a known dynamic job (up to 0.2 A for a few ns).
-- INA190 absolute maximum differential input against the −650 mV injection spikes.
+- ~~INA190 absolute maximum differential input against the −650 mV injection spikes.~~ Closed in J5: the datasheet (SBOS863D) allows ±42 V differential.
 - The small-DUT-capacitor case.
 
 ## Reproducing

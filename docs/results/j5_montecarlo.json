@@ -1,0 +1,76 @@
+{
+  "generated": "2026-11-13",
+  "runs": 200,
+  "temperatures_c": [
+    0.0,
+    27.0,
+    50.0
+  ],
+  "calibration_c": 27.0,
+  "assumptions": "datasheet max = 3 sigma; uniform resistor tolerance/TCR; log-normal clamp IS; REF and ADC reference <= 20 ppm/degC (to be met by the J7 parts)",
+  "direct_calibration": {
+    "yield": 1.0,
+    "worst": 0.3236020493876778,
+    "median": 0.1514010122554516,
+    "p95": 0.25291193291229613
+  },
+  "direct_by_temperature": {
+    "0.0": {
+      "yield": 1.0,
+      "worst": 0.3236020493876778,
+      "median": 0.14301909434993548,
+      "p95": 0.25282196539445684
+    },
+    "27.0": {
+      "yield": 1.0,
+      "worst": 0.06942365739361181,
+      "median": 0.025393195729245206,
+      "p95": 0.0509928652620066
+    },
+    "50.0": {
+      "yield": 1.0,
+      "worst": 0.2769914400815509,
+      "median": 0.12359213874198419,
+      "p95": 0.21147602302312918
+    }
+  },
+  "no_calibration_27c": {
+    "yield": 0.96,
+    "worst": 1.470242522056917,
+    "median": 0.5290521643640806,
+    "p95": 0.9944919924493049
+  },
+  "cross_calibration": {
+    "yield": 1.0,
+    "worst": 0.33867790060907677,
+    "median": 0.14449691300499712,
+    "p95": 0.24209137182190543
+  },
+  "groups": {
+    "shunts": {
+      "worst": 0.1334298292468466,
+      "median": 0.10002110464616627
+    },
+    "amp_offset": {
+      "worst": 0.13043221578882594,
+      "median": 0.053578740526764354
+    },
+    "amp_gain": {
+      "worst": 0.017846455935813695,
+      "median": 0.009707662224691709
+    },
+    "nonlinearity": {
+      "worst": 0.04845126432588391,
+      "median": 0.02466384032193248
+    },
+    "leakage_bias": {
+      "worst": 0.010113868702037725,
+      "median": 0.0014098791040125754
+    },
+    "references": {
+      "worst": 0.16668840759453865,
+      "median": 0.08062052551924923
+    }
+  },
+  "yield_lower_bound_95": 0.9851329607687279
+}

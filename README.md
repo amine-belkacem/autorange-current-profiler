@@ -17,7 +17,8 @@ Work in progress. Every number below comes from simulation; nothing has been mea
 | J2 | Four ranges with bypass MOSFETs and clamps (static), burden, clamp leakage budget | done, see below |
 | J3 | Automatic range switching in transient: comparators, latches, gate drivers, down-range | done, see below |
 | J4 | Gapless reconstruction: INA190 dynamic model, fast system model, firmware reference | done, see below |
-| J5 – J6 | Monte Carlo and temperature, firmware and host software | planned |
+| J5 | Monte Carlo on tolerances, 0–50 °C, cross-range calibration | done, see below |
+| J6 | Firmware (RP2040) and host software (Pi 5) | planned |
 | J7 – J9 | Altium schematic and 4-layer layout, manual vs MCP-assisted design study | planned |
 | J10 | Real board, calibration against a reference meter, ESP32 measurements | planned |
 
@@ -73,6 +74,18 @@ A fast system model of the instrument (checked against the ngspice runs of J3 to
 
 The flat stretch after 25 ms is not a bug: in G1 the DUT capacitor and the 1 kΩ shunt form a 10 ms RC, so for tens of ms the capacitor, not the supply, feeds the DUT. Details in [docs/j4-reconstruction.md](docs/j4-reconstruction.md).
 
+## J5 result: E2 holds with real part spreads, from 0 to 50 °C
+
+200 instruments drawn from datasheet spreads (shunts, four INA190, clamps, references), calibrated once at 27 °C:
+
+- 100 % meet E2 everywhere between 0 and 50 °C. The worst unit uses 32 % of the limit and the median 15 % (E10 asked for 95 % of units; the 95 % lower bound here is 98.5 %).
+- Without calibration, 4 % of units fail and the median uses 53 % of the limit, so calibration is needed, but one at room temperature is enough.
+- Calibrating G2 to G4 from the finer channel (all four read the same current at once) works as well as eight reference currents. Only G1 needs two references and a zero.
+
+![budget](docs/figures/j5_budget.png)
+
+The largest shares of the budget are the voltage references (an assumption, ≤ 20 ppm/°C, that the J7 parts must meet), the TCR of the two small shunts and the INA190 offset drift. Each is checked against a hand bound in the tests. Details in [docs/j5-montecarlo.md](docs/j5-montecarlo.md).
+
 ## Running the simulations
 
 You need ngspice 47 or later (version 42 handles the TI models' noise sources differently, and a test refuses it) and Python 3.11 or later.
@@ -85,6 +98,7 @@ python analysis/j1_g1_figures.py # regenerates the J1 figures
 python analysis/j2_figures.py    # regenerates the J2 figures
 python analysis/j3_figures.py    # regenerates the J3 figures (about 2.5 min)
 python analysis/j4_figures.py    # regenerates the J4 figures (about 2 min)
+python analysis/j5_figures.py    # regenerates the J5 figures (about 4.5 min)
 ```
 
 The runner looks for ngspice in the `NGSPICE` environment variable, then on the `PATH`, then in `~/ngspice/Spice64/bin/ngspice_con.exe` (where the official Windows archive ends up if you unpack it in your home folder).

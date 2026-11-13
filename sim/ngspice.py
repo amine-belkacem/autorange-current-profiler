@@ -19,6 +19,10 @@ import numpy as np
 # Name of the ASCII file written by `wrdata` inside the temporary run folder.
 _DATA_FILE = "vectors.txt"
 
+# Process crashes (Windows exception codes start at 0xC0000000) are retried once.
+WINDOWS_EXCEPTION_CODE = 0xC0000000
+CRASH_RETRIES = 1
+
 # A run longer than this is a hung simulation, not a slow one.
 DEFAULT_TIMEOUT_S = 120
 
@@ -161,18 +165,28 @@ def run(
         deck_path = workdir / "deck.cir"
         deck_path.write_text(deck)
 
-        try:
-            proc = subprocess.run(
-                [str(exe), "-b", deck_path.name],
-                cwd=workdir,
-                capture_output=True,
-                text=True,
-                timeout=timeout_s,
-            )
-        except subprocess.TimeoutExpired as exc:
-            raise SimulationError(f"ngspice did not finish within {timeout_s} s") from exc
+        for attempt in range(1 + CRASH_RETRIES):
+            try:
+                proc = subprocess.run(
+                    [str(exe), "-b", deck_path.name],
+                    cwd=workdir,
+                    capture_output=True,
+                    text=True,
+                    timeout=timeout_s,
+                )
+            except subprocess.TimeoutExpired as exc:
+                raise SimulationError(f"ngspice did not finish within {timeout_s} s") from exc
+            log = proc.stdout + proc.stderr
+            # A Windows exception code (e.g. 0xC0000374, heap corruption) means
+            # the ngspice process itself died, which I saw once in ~2000 runs
+            # with four in parallel. That is not a simulation result: run the
+            # same deck again, once. Any reported error stays fatal.
+            crashed = proc.returncode >= WINDOWS_EXCEPTION_CODE and not _ERROR_PATTERN.search(log)
+            if not crashed:
+                break
+        else:
+            raise SimulationError(f"ngspice crashed {1 + CRASH_RETRIES} times (exit code {proc.returncode:#x})")
 
-        log = proc.stdout + proc.stderr
         ignored = _IGNORED_LINE_PATTERN.search(log)
         if ignored:
             raise SimulationError(f"ngspice dropped a netlist line ({ignored.group(0)}):\n{log.strip()}")
