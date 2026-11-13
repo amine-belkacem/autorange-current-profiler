@@ -8,17 +8,31 @@ Why I am building it: a battery-powered board draws a few µA in sleep and hundr
 
 ## Status
 
-Work in progress. Nothing below is a measured result yet.
+Work in progress. Every number below comes from simulation; nothing has been measured on hardware yet.
 
 | Milestone | Content | State |
 |---|---|---|
 | J0 | Repository, ngspice runner, first self-checking test, CI | done |
-| J1 | One complete channel (1 kΩ range): accuracy, bandwidth, noise, burden | next |
+| J1 | One complete channel (1 kΩ range): accuracy, bandwidth, noise, burden | done, see below |
 | J2 – J6 | Four ranges, range switching, gapless reconstruction, Monte Carlo, firmware and host software | planned |
 | J7 – J9 | Altium schematic and 4-layer layout, manual vs MCP-assisted design study | planned |
 | J10 | Real board, calibration against a reference meter, ESP32 measurements | planned |
 
 The full specification, design choices and test plan are in [docs/requirements.md](docs/requirements.md).
+
+## J1 result: the 1 µA to 50 µA channel
+
+Three amplifiers compared in ngspice with TI's own models, on the 1 kΩ shunt with a gain of 50. Simulation only, typical models, no tolerances yet.
+
+| | INA190A2 (selected) | 3 × OPA388 in-amp | INA333 |
+|---|---|---|---|
+| −3 dB bandwidth | 39.0 kHz | 709 kHz | 10.5 kHz (fails the 20 kHz spec) |
+| Noise, referred to DUT current | 72 pA/√Hz | 11.6 pA/√Hz | — |
+| RMS noise on a 1 ms average | 1.6 nA (budget: 10 nA) | 0.26 nA | — |
+
+![G1 bandwidth](docs/figures/j1_g1_bode.png)
+
+Getting there was mostly a fight with vendor macro-models: a power-up block that stalls ngspice, DC solutions that are simply wrong, and a 2.6 nA error that only existed because two analysis methods were mixed. What I found and how the code guards against it is in [docs/j1-g1-channel.md](docs/j1-g1-channel.md).
 
 ## Running the simulations
 
@@ -26,7 +40,9 @@ You need ngspice (version 42 or later) and Python 3.11 or later.
 
 ```bash
 pip install -r requirements-dev.txt
+python tools/fetch_models.py     # downloads the TI SPICE models (not redistributable)
 python -m pytest -v
+python analysis/j1_g1_figures.py # regenerates the J1 figures
 ```
 
 The runner looks for ngspice in the `NGSPICE` environment variable, then on the `PATH`, then in `~/ngspice/Spice64/bin/ngspice_con.exe` (where the official Windows archive ends up if you unpack it in your home folder).
@@ -39,6 +55,7 @@ Every test compares the simulation with a value I derived by hand (the derivatio
 sim/          ngspice runner, check helpers, netlists
 tests/        pytest suites, one file per milestone
 analysis/     scripts that turn simulation data into figures
+tools/        model download script (hash-checked)
 firmware/     RP2040 acquisition firmware (J6)
 host/         Raspberry Pi 5 logging and display software (J6)
 hardware/     Altium sources and fabrication exports (J7 onwards)

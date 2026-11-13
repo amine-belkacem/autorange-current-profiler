@@ -104,12 +104,22 @@ def run(
     netlist: str,
     commands: str,
     vectors: list[str],
+    includes: list[Path] | None = None,
+    compat: str | None = None,
     timeout_s: float = DEFAULT_TIMEOUT_S,
 ) -> dict[str, np.ndarray]:
     """Run `commands` on `netlist` and return the requested vectors.
 
     `commands` are ngspice control commands, for example
     "dc Iload 0 50u 5u" followed by "let burden = v(vbus)-v(dut)".
+
+    `includes` are model files copied next to the deck, so the netlist can
+    say `.include ina190a2.lib` whatever the path of the repository is
+    (ngspice does not like spaces in include paths).
+
+    `compat` sets ngspice's compatibility mode, e.g. "psa" for vendor
+    PSpice models. It has to be in .spiceinit, read before the netlist.
+
     The result maps each lowercase vector name, plus "scale", to an array.
     """
     exe = find_ngspice()
@@ -117,6 +127,16 @@ def run(
 
     with tempfile.TemporaryDirectory(prefix="acp_ngspice_") as tmp:
         workdir = Path(tmp)
+        for model in includes or []:
+            model = Path(model)
+            if not model.is_file():
+                raise FileNotFoundError(
+                    f"model file {model} is missing (run tools/fetch_models.py)"
+                )
+            shutil.copyfile(model, workdir / model.name)
+        if compat:
+            (workdir / ".spiceinit").write_text(f"set ngbehavior={compat}\n")
+
         deck_path = workdir / "deck.cir"
         deck_path.write_text(deck)
 

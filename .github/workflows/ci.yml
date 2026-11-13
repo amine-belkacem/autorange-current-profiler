@@ -23,5 +23,18 @@ jobs:
       - name: Install Python dependencies
         run: pip install -r requirements-dev.txt
 
+      # TI models cannot be redistributed: fetch them from ti.com (hash-checked)
+      # and cache them so the CI does not hit ti.com on every push.
+      - name: Cache vendor SPICE models
+        id: models-cache
+        uses: actions/cache@v4
+        with:
+          path: sim/models/vendor
+          key: ti-models-${{ hashFiles('tools/fetch_models.py') }}
+
+      - name: Fetch vendor SPICE models
+        if: steps.models-cache.outputs.cache-hit != 'true'
+        run: python tools/fetch_models.py
+
       - name: Run tests
         run: python -m pytest -v

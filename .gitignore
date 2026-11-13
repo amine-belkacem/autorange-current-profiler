@@ -10,3 +10,6 @@ hardware/**/History/
 hardware/**/__Previews/
 hardware/**/Project Logs for */
 hardware/**/*.PcbDoc.htm
+
+# Vendor SPICE models (all rights reserved): fetched by tools/fetch_models.py
+sim/models/vendor/

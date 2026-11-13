@@ -1,0 +1,60 @@
+{
+  "generated": "2026-11-13",
+  "conditions": {
+    "amplifier_supply_v": 5.0,
+    "vref_v": 0.1,
+    "shunts_ohm": [
+      1000.0,
+      50.0,
+      2.0,
+      0.1
+    ],
+    "gain": 50.0,
+    "sweep_points": 35,
+    "calibration_points_a": [
+      2e-06,
+      4e-05
+    ],
+    "bias_point_ac_noise_a": 2.5e-05,
+    "models": "TI typical macro-models, no tolerances (Monte Carlo comes in J5)"
+  },
+  "ina190_accuracy": {
+    "1.8": {
+      "max_abs_error_raw_a": 1.138651699999631e-08,
+      "max_abs_error_cal_a": 1.7884004959453983e-13,
+      "worst_cal_error_over_limit": 1.906905767690692e-06,
+      "calibrated_slope_ohm": 49989.13059132632,
+      "calibrated_offset_v": 0.09997413978494736,
+      "burden_at_full_scale_v": 0.05259711282098
+    },
+    "3.3": {
+      "max_abs_error_raw_a": 1.113482447999398e-08,
+      "max_abs_error_cal_a": 1.268881579126989e-13,
+      "worst_cal_error_over_limit": 1.2256876564744802e-06,
+      "calibrated_slope_ohm": 49989.13072313947,
+      "calibrated_offset_v": 0.09998672101042107,
+      "burden_at_full_scale_v": 0.05259712752451
+    },
+    "3.6": {
+      "max_abs_error_raw_a": 1.1084397339991222e-08,
+      "max_abs_error_cal_a": 1.587818888516997e-13,
+      "worst_cal_error_over_limit": 2.031338456201631e-06,
+      "calibrated_slope_ohm": 49989.13084412105,
+      "calibrated_offset_v": 0.0999892346401579,
+      "burden_at_full_scale_v": 0.05259713046521
+    }
+  },
+  "dynamics": {
+    "ina190": {
+      "bandwidth_hz": 39008.81773200179,
+      "noise_1khz_a_per_rthz": 7.217766837746e-11,
+      "noise_1ms_avg_rms_a": 1.6067537975499227e-09
+    },
+    "discrete": {
+      "bandwidth_hz": 708856.9576887995,
+      "noise_1khz_a_per_rthz": 1.158947458904e-11,
+      "noise_1ms_avg_rms_a": 2.584719969166798e-10
+    }
+  },
+  "ina333_bandwidth_hz": 10526.224352620684
+}
