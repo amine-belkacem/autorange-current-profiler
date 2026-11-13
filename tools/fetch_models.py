@@ -10,6 +10,7 @@ SHA-256, extracts the one file I use and applies the documented patches.
 from __future__ import annotations
 
 import hashlib
+import re
 import io
 import sys
 import urllib.request
@@ -39,6 +40,16 @@ class VendorModel:
     member: str  # path of the model file inside the zip
     dest: str  # file name written in VENDOR_DIR
     patches: tuple[Patch, ...] = field(default_factory=tuple)
+    # PSpice accepts ".param NAME VALUE" and tab/space-indented lines;
+    # ngspice needs "NAME=VALUE" and then reports every parameter as
+    # undefined. When True, whitespace is normalised and "=" inserted.
+    pspice_params: bool = False
+
+
+def _pspice_params_to_ngspice(text: str) -> str:
+    lines = [re.sub(r"[ \t]+", " ", line).strip() for line in text.split("\n")]
+    text = "\n".join(lines)
+    return re.sub(r"(?im)^(\.param) (\w+) ([^=\s]+)$", r"\1 \2=\3", text)
 
 
 MODELS = (
@@ -78,6 +89,16 @@ MODELS = (
         member="INA333.LIB",
         dest="ina333.lib",
     ),
+    VendorModel(
+        part="CSD13306W",
+        # 12 V N-MOSFET, 8.8 mOhm typ at VGS = 4.5 V, VGS max +/-10 V:
+        # the shunt bypass switch (S1..S3).
+        url="https://www.ti.com/lit/zip/SLPM150",
+        sha256="deb06d5529356033ea8a936c9f369a19b45a2040a8280787aeb24401f6e2266c",
+        member="CSD13306W.LIB",
+        dest="csd13306w.lib",
+        pspice_params=True,
+    ),
 )
 
 
@@ -114,6 +135,8 @@ def fetch(model: VendorModel, dest_dir: Path = VENDOR_DIR) -> Path:
         raw = zf.read(model.member)
     # Latin-1 never fails on the odd byte in vendor comments.
     text = raw.decode("latin-1").replace("\r\n", "\n")
+    if model.pspice_params:
+        text = _pspice_params_to_ngspice(text)
 
     dest_dir.mkdir(parents=True, exist_ok=True)
     out = dest_dir / model.dest

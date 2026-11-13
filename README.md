@@ -14,7 +14,8 @@ Work in progress. Every number below comes from simulation; nothing has been mea
 |---|---|---|
 | J0 | Repository, ngspice runner, first self-checking test, CI | done |
 | J1 | One complete channel (1 kΩ range): accuracy, bandwidth, noise, burden | done, see below |
-| J2 – J6 | Four ranges, range switching, gapless reconstruction, Monte Carlo, firmware and host software | planned |
+| J2 | Four ranges with bypass MOSFETs and clamps (static), burden, clamp leakage budget | done, see below |
+| J3 – J6 | Range switching, gapless reconstruction, Monte Carlo, firmware and host software | planned |
 | J7 – J9 | Altium schematic and 4-layer layout, manual vs MCP-assisted design study | planned |
 | J10 | Real board, calibration against a reference meter, ESP32 measurements | planned |
 
@@ -34,15 +35,28 @@ Three amplifiers compared in ngspice with TI's own models, on the 1 kΩ shunt wi
 
 Getting there was mostly a fight with vendor macro-models: a power-up block that stalls ngspice, DC solutions that are simply wrong, and a 2.6 nA error that only existed because two analysis methods were mixed. What I found and how the code guards against it is in [docs/j1-g1-channel.md](docs/j1-g1-channel.md).
 
+## J2 result: four ranges, 1 µA to 500 mA
+
+Four shunts in series (1 kΩ, 50 Ω, 2 Ω, 0.1 Ω), three TI CSD13306W MOSFETs to bypass them, clamp diodes, four INA190A2. Static range states, simulation only.
+
+- Every range stays under 4 % of the E2 error limit before any calibration.
+- The DUT loses at most 61.95 mV, at 500 mA: inside the 100 mV spec, 2 mV over my 60 mV goal.
+- The clamp diode across the 1 kΩ shunt must have I_S ≤ 0.3 nA, or its leakage, which grows about 2× every 7 °C, eats more than 10 % of the error budget at 50 °C. A Schottky clamp would be 30× over even at room temperature.
+
+![clamp leakage budget](docs/figures/j2_clamp_budget.png)
+
+Four amplifier macro-models on one string would not converge, so I measured that the INA190 is exactly linear and split the problem: the network is solved alone, the amplifier enters as its fitted equivalent, and tests check it against the full models. Details in [docs/j2-front-end.md](docs/j2-front-end.md).
+
 ## Running the simulations
 
-You need ngspice (version 42 or later) and Python 3.11 or later.
+You need ngspice 47 or later (version 42 handles the TI models' noise sources differently, and a test refuses it) and Python 3.11 or later.
 
 ```bash
 pip install -r requirements-dev.txt
 python tools/fetch_models.py     # downloads the TI SPICE models (not redistributable)
 python -m pytest -v
 python analysis/j1_g1_figures.py # regenerates the J1 figures
+python analysis/j2_figures.py    # regenerates the J2 figures
 ```
 
 The runner looks for ngspice in the `NGSPICE` environment variable, then on the `PATH`, then in `~/ngspice/Spice64/bin/ngspice_con.exe` (where the official Windows archive ends up if you unpack it in your home folder).

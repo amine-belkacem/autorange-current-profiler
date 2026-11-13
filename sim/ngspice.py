@@ -30,6 +30,11 @@ _ERROR_PATTERN = re.compile(r"^\s*(error|fatal)\b", re.IGNORECASE | re.MULTILINE
 # so I treat this warning as an error.
 _IGNORED_LINE_PATTERN = re.compile(r"not a valid .* line, ignored", re.IGNORECASE)
 
+# An analysis that gives up half way ("Timestep too small ... aborted")
+# still writes the rows it reached, without any line starting with
+# "Error". Truncated data must not pass for a result.
+_ABORTED_PATTERN = re.compile(r"simulation\(s\) aborted|timestep too small", re.IGNORECASE)
+
 
 class SimulationError(RuntimeError):
     """ngspice failed, printed an error or did not write the expected data."""
@@ -171,7 +176,7 @@ def run(
         ignored = _IGNORED_LINE_PATTERN.search(log)
         if ignored:
             raise SimulationError(f"ngspice dropped a netlist line ({ignored.group(0)}):\n{log.strip()}")
-        if proc.returncode != 0 or _ERROR_PATTERN.search(log):
+        if proc.returncode != 0 or _ERROR_PATTERN.search(log) or _ABORTED_PATTERN.search(log):
             raise SimulationError(
                 f"ngspice failed (exit code {proc.returncode}):\n{log.strip()}"
             )
