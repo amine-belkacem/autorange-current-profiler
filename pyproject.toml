@@ -1,0 +1,11 @@
+[project]
+name = "autorange-current-profiler"
+version = "0.0.1"
+description = "Autoranging 1 uA to 500 mA current profiler HAT for Raspberry Pi 5, designed and validated in ngspice"
+requires-python = ">=3.11"
+license = "MIT"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-ra"

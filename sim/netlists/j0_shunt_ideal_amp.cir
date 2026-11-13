@@ -1,0 +1,20 @@
+* J0 sanity circuit: one high-side shunt read by an ideal difference amplifier
+*
+* Nothing realistic here on purpose. This circuit only proves that the
+* netlist -> ngspice -> Python -> pytest chain gives the numbers I can
+* compute by hand. Real amplifier models arrive in J1.
+
+.param vsupply=3.3 rshunt=1k gain=50
+
+Vsup vbus 0 {vsupply}
+Rsh vbus dut {rshunt}
+
+* The DUT is an ideal current sink. SPICE current flows from n+ to n- through
+* the source, so "dut 0" pulls current out of node dut. The DC sweep sets it.
+Iload dut 0 0
+
+* Ideal difference amplifier: v(out) = gain * (v(vbus) - v(dut))
+Eamp out 0 vbus dut {gain}
+Rout out 0 100k
+
+.end

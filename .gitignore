@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+*.raw
+*.log
+
+# Altium generated files (sources stay tracked)
+hardware/**/History/
+hardware/**/__Previews/
+hardware/**/Project Logs for */
+hardware/**/*.PcbDoc.htm
