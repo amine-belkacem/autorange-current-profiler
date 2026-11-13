@@ -1,0 +1,123 @@
+{
+  "generated": "2026-11-13",
+  "conditions": {
+    "step": "10 uA -> 300 mA in 1 us from G1",
+    "dut_cap_f": 1e-05,
+    "dut_supply_v": 3.3,
+    "threshold_v": 0.045000000000000005,
+    "gate_rail_v": 10.0,
+    "gate_resistor_ohm": 2.0,
+    "clamp": {
+      "IS": 3e-12,
+      "N": 1.0,
+      "RS": 0.5,
+      "TT": 8e-07,
+      "CJO": 2e-12
+    },
+    "clr_pulse_s": 2e-06,
+    "models": "CSD13306W, TLV3501, UCC27511 (TI); INA190 input equivalent; behavioural latch; parametric clamp"
+  },
+  "uprange": {
+    "threshold_time_s": [
+      1.7109999999999994e-06,
+      1.7999999999999997e-06,
+      1.7999999999999997e-06
+    ],
+    "gate_delay_s": [
+      8.999999999999914e-08,
+      1.999999999999981e-08,
+      1.999999999999981e-08
+    ],
+    "shunt_peak_v": [
+      0.09777103261888,
+      0.5387988945658,
+      0.6077722070108
+    ],
+    "clamp_peak_a": [
+      0.001853566721884,
+      0.1079618637763,
+      0.2012982883013
+    ],
+    "dut_before_v": 3.289473059844,
+    "dut_min_v": 3.243106372323,
+    "dut_final_v": 3.262829034634,
+    "injected_charge_c": 4.0386741846699444e-08,
+    "injected_peak_a": 2.870267717712,
+    "latched": [
+      true,
+      true,
+      true
+    ]
+  },
+  "channel4_settling_to_e2_s": 1.8015666666666447e-05,
+  "release_clr_2us": [
+    {
+      "switch": 3,
+      "above_threshold_s": null,
+      "comparator_high_s": null,
+      "shunt_peak_v": 0.04283830449819,
+      "relatched": false
+    },
+    {
+      "switch": 2,
+      "above_threshold_s": [
+        7.499999999000006e-08,
+        1.0499999998999808e-07
+      ],
+      "comparator_high_s": [
+        7.999999998999747e-08,
+        1.0999999998999549e-07
+      ],
+      "shunt_peak_v": 0.4841493058677,
+      "relatched": false
+    },
+    {
+      "switch": 1,
+      "above_threshold_s": [
+        7.499999999000006e-08,
+        5.49999999989998e-07
+      ],
+      "comparator_high_s": [
+        7.999999998999747e-08,
+        5.649999999899971e-07
+      ],
+      "shunt_peak_v": 0.6126091793154,
+      "relatched": false
+    }
+  ],
+  "release_clr_0p3us": [
+    {
+      "switch": 3,
+      "above_threshold_s": null,
+      "comparator_high_s": null,
+      "shunt_peak_v": 0.04283830449819,
+      "relatched": false
+    },
+    {
+      "switch": 2,
+      "above_threshold_s": [
+        7.499999999000006e-08,
+        1.0369999999989996e-05
+      ],
+      "comparator_high_s": [
+        7.999999998999747e-08,
+        1.037499999999e-05
+      ],
+      "shunt_peak_v": 0.4841493058677,
+      "relatched": true
+    },
+    {
+      "switch": 1,
+      "above_threshold_s": [
+        7.499999999000006e-08,
+        3.5999999999000156e-07
+      ],
+      "comparator_high_s": [
+        7.999999998999747e-08,
+        3.64999999989999e-07
+      ],
+      "shunt_peak_v": 0.6126091793154,
+      "relatched": true
+    }
+  ]
+}

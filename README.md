@@ -15,7 +15,8 @@ Work in progress. Every number below comes from simulation; nothing has been mea
 | J0 | Repository, ngspice runner, first self-checking test, CI | done |
 | J1 | One complete channel (1 kΩ range): accuracy, bandwidth, noise, burden | done, see below |
 | J2 | Four ranges with bypass MOSFETs and clamps (static), burden, clamp leakage budget | done, see below |
-| J3 – J6 | Range switching, gapless reconstruction, Monte Carlo, firmware and host software | planned |
+| J3 | Automatic range switching in transient: comparators, latches, gate drivers, down-range | done, see below |
+| J4 – J6 | Gapless reconstruction, Monte Carlo, firmware and host software | planned |
 | J7 – J9 | Altium schematic and 4-layer layout, manual vs MCP-assisted design study | planned |
 | J10 | Real board, calibration against a reference meter, ESP32 measurements | planned |
 
@@ -47,6 +48,18 @@ Four shunts in series (1 kΩ, 50 Ω, 2 Ω, 0.1 Ω), three TI CSD13306W MOSFETs t
 
 Four amplifier macro-models on one string would not converge, so I measured that the INA190 is exactly linear and split the problem: the network is solved alone, the amplifier enters as its fitted equivalent, and tests check it against the full models. Details in [docs/j2-front-end.md](docs/j2-front-end.md).
 
+## J3 result: changing range in hardware, without losing the measurement
+
+Comparator (TLV3501) → latch → gate driver (UCC27511) → MOSFET, one chain per shunt; the firmware only handles the way down. A 10 µA → 300 mA step starting in G1:
+
+- the three switches close 20 to 90 ns after their shunt crosses the threshold (spec: 1 µs);
+- the DUT supply dips by 46 mV (spec: 100 mV), set by the 45 mV threshold rather than by the size of the step;
+- the 0.1 Ω channel, never bypassed, keeps reading through the full INA190 model and is back within 1 % in 18 µs, which is just its 39 kHz bandwidth (τ·ln 100 = 18.8 µs).
+
+![up-range](docs/figures/j3_uprange.png)
+
+On the way down, opening a MOSFET makes its own comparator fire for up to 0.56 µs. If the firmware's clear pulse is shorter, the switch closes again by itself (shown with 0.3 µs), so the firmware rule is now 2 µs minimum. Details, and the open points, in [docs/j3-switching.md](docs/j3-switching.md).
+
 ## Running the simulations
 
 You need ngspice 47 or later (version 42 handles the TI models' noise sources differently, and a test refuses it) and Python 3.11 or later.
@@ -57,6 +70,7 @@ python tools/fetch_models.py     # downloads the TI SPICE models (not redistribu
 python -m pytest -v
 python analysis/j1_g1_figures.py # regenerates the J1 figures
 python analysis/j2_figures.py    # regenerates the J2 figures
+python analysis/j3_figures.py    # regenerates the J3 figures (about 2.5 min)
 ```
 
 The runner looks for ngspice in the `NGSPICE` environment variable, then on the `PATH`, then in `~/ngspice/Spice64/bin/ngspice_con.exe` (where the official Windows archive ends up if you unpack it in your home folder).

@@ -99,6 +99,23 @@ MODELS = (
         dest="csd13306w.lib",
         pspice_params=True,
     ),
+    VendorModel(
+        part="TLV3501",
+        # 4.5 ns comparator, input range beyond V+: watches each shunt (J3).
+        url="https://www.ti.com/lit/zip/SBOMBU5",
+        sha256="3f61b6eae05a5a734ee195160bfcc637fdd75a06c898f8fad15ca26a9b5d8e1e",
+        member="tlv3501.lib",
+        dest="tlv3501.lib",
+    ),
+    VendorModel(
+        part="UCC27511",
+        # Gate driver, 4.5-18 V, 13 ns. SLUM488 is the unencrypted model;
+        # the larger SLUM283 package is marked $ENCRYPTED_LIB.
+        url="https://www.ti.com/lit/zip/SLUM488",
+        sha256="c8d98ceb27b482e9c280a1e48d521521e8804f01220f4ebc1e8cefe65b129c30",
+        member="UCC27511_TRANS.LIB",
+        dest="ucc27511.lib",
+    ),
 )
 
 
