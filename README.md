@@ -18,7 +18,7 @@ Work in progress. Every number below comes from simulation; nothing has been mea
 | J3 | Automatic range switching in transient: comparators, latches, gate drivers, down-range | done, see below |
 | J4 | Gapless reconstruction: INA190 dynamic model, fast system model, firmware reference | done, see below |
 | J5 | Monte Carlo on tolerances, 0–50 °C, cross-range calibration | done, see below |
-| J6 | Firmware (RP2040) and host software (Pi 5) | planned |
+| J6 | Firmware core in C (tested against the Python reference), USB frames, host software | done, see below (RP2040 hardware layer waits for the ADC choice) |
 | J7 – J9 | Altium schematic and 4-layer layout, manual vs MCP-assisted design study | planned |
 | J10 | Real board, calibration against a reference meter, ESP32 measurements | planned |
 
@@ -86,6 +86,14 @@ The flat stretch after 25 ms is not a bug: in G1 the DUT capacitor and the 1 kΩ
 
 The largest shares of the budget are the voltage references (an assumption, ≤ 20 ppm/°C, that the J7 parts must meet), the TCR of the two small shunts and the INA190 offset drift. Each is checked against a hand bound in the tests. Details in [docs/j5-montecarlo.md](docs/j5-montecarlo.md).
 
+## J6 result: the firmware logic in C, and the Pi 5 side
+
+The firmware core (channel choice, flags, down-range) is plain C99, compiled with `-Wall -Wextra -Werror -pedantic`. It replays 5 660 samples recorded from the Python reference and takes the same decision on every one of them. Its 64-byte USB frames are decoded by the host package with no loss, and charge and energy come out within 0.08 % of the simulation.
+
+![replay](docs/figures/j6_live_replay.gif)
+
+Two things the port caught: the reference's saturation check could never fire (it compared against the amplifier rail, but the 4.096 V ADC clips first), and sending one DUT voltage per packet skewed the energy by 0.22 % across burst edges, so the device now computes the energy itself. The RP2040 drivers (ADC, PIO, USB) are not written yet: they wait for the ADC choice in J7. Details in [docs/j6-firmware.md](docs/j6-firmware.md).
+
 ## Running the simulations
 
 You need ngspice 47 or later (version 42 handles the TI models' noise sources differently, and a test refuses it) and Python 3.11 or later.
@@ -99,6 +107,7 @@ python analysis/j2_figures.py    # regenerates the J2 figures
 python analysis/j3_figures.py    # regenerates the J3 figures (about 2.5 min)
 python analysis/j4_figures.py    # regenerates the J4 figures (about 2 min)
 python analysis/j5_figures.py    # regenerates the J5 figures (about 4.5 min)
+python analysis/j6_demo_gif.py   # the J6 animation (needs gcc)
 ```
 
 The runner looks for ngspice in the `NGSPICE` environment variable, then on the `PATH`, then in `~/ngspice/Spice64/bin/ngspice_con.exe` (where the official Windows archive ends up if you unpack it in your home folder).
@@ -112,8 +121,8 @@ sim/          ngspice runner, check helpers, netlists
 tests/        pytest suites, one file per milestone
 analysis/     scripts that turn simulation data into figures
 tools/        model download script (hash-checked)
-firmware/     RP2040 acquisition firmware (J6)
-host/         Raspberry Pi 5 logging and display software (J6)
+firmware/     firmware core in C (portable) and its replay test
+host/         Raspberry Pi 5 side: frame decoder, charge/energy, CLI (python -m acp_host)
 hardware/     Altium sources and fabrication exports (J7 onwards)
 docs/         specification and design notes
 ```

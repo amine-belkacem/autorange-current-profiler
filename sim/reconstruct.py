@@ -29,13 +29,17 @@ import numpy as np
 
 from sim import ina190_dynamic as dyn
 from sim.front_end import FULL_SCALE_A, INA190_TRANSFER, R_SHUNTS_OHM
-from sim.system_model import ADC_RATE_HZ, NOISE_V_PER_RTHZ, Sample, code_to_volts
+from sim.system_model import ADC_RATE_HZ, ADC_REF_V, NOISE_V_PER_RTHZ, Sample, code_to_volts
 
 SETTLE_S = 25e-6  # J3/J4: 18.5 us after an up-range, 18.9 us after a release
 DOWN_FRACTION = 0.7
 DOWN_HOLD_S = 100e-6
 NOISE_MARGIN_SIGMA = 3.0
-SATURATED_V = dyn.OUT_MAX_V - 0.05  # within 50 mV of the rail: not trusted
+# Not trusted within 50 mV of whichever clips first. The ADC reference
+# (4.096 V) is below the INA190 swing (4.98 V), so the ADC clips first:
+# the first version compared against the amplifier rail and could never
+# flag a saturated channel (found while porting this file to C in J6).
+SATURATED_V = min(dyn.OUT_MAX_V, ADC_REF_V) - 0.05
 OK, SETTLING, RANGING = "OK", "SETTLING", "RANGING"
 
 
