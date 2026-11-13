@@ -1,0 +1,48 @@
+{
+  "generated": "2026-11-13",
+  "conditions": {
+    "profile": "synthetic ESP32-like, not a measurement",
+    "adc_rate_hz": 100000.0,
+    "adc_bits": 16,
+    "settle_s": 2.5e-05,
+    "down_hold_s": 0.0001,
+    "noise_v_per_rthz": 7.5e-08,
+    "dut_cap_f": 1e-05
+  },
+  "samples": 4000,
+  "flags": {
+    "OK": 3971,
+    "SETTLING": 3,
+    "RANGING": 26
+  },
+  "range_changes": [
+    [
+      0.02002,
+      1,
+      4
+    ],
+    [
+      0.02511,
+      4,
+      3
+    ],
+    [
+      0.02524,
+      3,
+      1
+    ]
+  ],
+  "one_ms_windows": 40,
+  "worst_window_error_over_limit": 0.11137083323552589,
+  "single_ok_samples_outside_e2": 65,
+  "charge_dut_c": 0.0004803499994999991,
+  "charge_measured_c": 0.00048071343955933545,
+  "charge_error_rel": 0.0007566150925673032,
+  "noise_per_sample_a": [
+    1.9186410930821346e-08,
+    3.837282186164269e-07,
+    9.593205465410673e-06,
+    0.00019186410930821345
+  ],
+  "channel1_recovery_after_release_s": 1.8916249999999794e-05
+}

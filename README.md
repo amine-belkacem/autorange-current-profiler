@@ -16,7 +16,8 @@ Work in progress. Every number below comes from simulation; nothing has been mea
 | J1 | One complete channel (1 kΩ range): accuracy, bandwidth, noise, burden | done, see below |
 | J2 | Four ranges with bypass MOSFETs and clamps (static), burden, clamp leakage budget | done, see below |
 | J3 | Automatic range switching in transient: comparators, latches, gate drivers, down-range | done, see below |
-| J4 – J6 | Gapless reconstruction, Monte Carlo, firmware and host software | planned |
+| J4 | Gapless reconstruction: INA190 dynamic model, fast system model, firmware reference | done, see below |
+| J5 – J6 | Monte Carlo and temperature, firmware and host software | planned |
 | J7 – J9 | Altium schematic and 4-layer layout, manual vs MCP-assisted design study | planned |
 | J10 | Real board, calibration against a reference meter, ESP32 measurements | planned |
 
@@ -60,6 +61,18 @@ Comparator (TLV3501) → latch → gate driver (UCC27511) → MOSFET, one chain 
 
 On the way down, opening a MOSFET makes its own comparator fire for up to 0.56 µs. If the firmware's clear pulse is shorter, the switch closes again by itself (shown with 0.3 µs), so the firmware rule is now 2 µs minimum. Details, and the open points, in [docs/j3-switching.md](docs/j3-switching.md).
 
+## J4 result: one value per sample, from the right channel, with an honest flag
+
+A fast system model of the instrument (checked against the ngspice runs of J3 to 0.1 mV and 4 %) runs the firmware logic in closed loop on a synthetic ESP32-like wake-up cycle: 40 ms, 4 000 samples at 100 kS/s.
+
+- No gap: every sample has a value. 3 samples flagged SETTLING (after the only up-range), 26 flagged RANGING (on the way back to sleep).
+- On 1 ms averages, the worst window uses 11 % of the E2 error limit; the charge over the cycle is within 0.076 %.
+- The first firmware version stepped down one range at a time and reported noisy samples as good. The runs showed it, and it now jumps ranges with a noise margin and flags those samples.
+
+![wake-up cycle](docs/figures/j4_profile.png)
+
+The flat stretch after 25 ms is not a bug: in G1 the DUT capacitor and the 1 kΩ shunt form a 10 ms RC, so for tens of ms the capacitor, not the supply, feeds the DUT. Details in [docs/j4-reconstruction.md](docs/j4-reconstruction.md).
+
 ## Running the simulations
 
 You need ngspice 47 or later (version 42 handles the TI models' noise sources differently, and a test refuses it) and Python 3.11 or later.
@@ -71,6 +84,7 @@ python -m pytest -v
 python analysis/j1_g1_figures.py # regenerates the J1 figures
 python analysis/j2_figures.py    # regenerates the J2 figures
 python analysis/j3_figures.py    # regenerates the J3 figures (about 2.5 min)
+python analysis/j4_figures.py    # regenerates the J4 figures (about 2 min)
 ```
 
 The runner looks for ngspice in the `NGSPICE` environment variable, then on the `PATH`, then in `~/ngspice/Spice64/bin/ngspice_con.exe` (where the official Windows archive ends up if you unpack it in your home folder).

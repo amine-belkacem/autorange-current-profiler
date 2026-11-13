@@ -36,9 +36,9 @@ def uprange_run() -> dict[str, np.ndarray]:
 
 
 @cache
-def downrange_run(clr_s1_s: float = CLR_PULSE_S) -> dict[str, np.ndarray]:
+def downrange_run(clr_s1_s: float = CLR_PULSE_S, stop_s: float = T6_STOP_S) -> dict[str, np.ndarray]:
     resets = {k: ((t, t + (clr_s1_s if k == 1 else CLR_PULSE_S)),) for k, t in T6_RELEASE_S.items()}
-    sc = sw.Scenario(t_stop_s=T6_STOP_S, step_s=5e-9,
+    sc = sw.Scenario(t_stop_s=stop_s, step_s=5e-9,
                      tail=((T6_FALL_S, I_STEP_A), (T6_FALL_S + 1e-6, 30e-6)), resets=resets)
     return sw.simulate(sc, timeout_s=1500)
 
