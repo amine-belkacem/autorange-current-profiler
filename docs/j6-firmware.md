@@ -37,7 +37,7 @@ Two design points:
 
 ### A bug the port found in the reference
 
-Porting the saturation check, I noticed it compared the code against the INA190's 4.98 V rail. The ADC reference is 4.096 V, so the ADC clips first and the check could never fire. The fix is in `sim/reconstruct.py` (limit = min of both − 50 mV). It changed no J4 result, because the two saturated samples of the cycle were already blanked or bypassed, but it would have bitten later.
+Porting the saturation check, I noticed it compared the code against the INA190's 4.98 V rail. The ADC of the time (generic, 4.096 V full scale) clips first, so the check could never fire. The fix is in `sim/reconstruct.py` (limit = min of both − 50 mV). It changed no J4 result, because the two saturated samples of the cycle were already blanked or bypassed, but it would have bitten later. (With the ADS8586S chosen in J7, ±5 V, the amplifier rail comes first again; the rule takes whichever is lower.)
 
 ## The USB frame
 

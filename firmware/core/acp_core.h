@@ -25,7 +25,7 @@ typedef enum {
 
 typedef struct {
     uint64_t t_us;                  /* sample time */
-    uint16_t code[ACP_N_CHANNELS];  /* ADC codes, channel 1..4 */
+    int16_t code[ACP_N_CHANNELS];   /* ADC codes, channel 1..4 (ADS8586S, two's complement) */
     uint8_t latches;                /* bit 0 = S1 closed ... bit 2 = S3 closed */
 } acp_sample_t;
 
@@ -47,7 +47,7 @@ typedef struct {
 
 void acp_init(acp_state_t *st);
 int acp_active_range(uint8_t latches);
-float acp_channel_current(int channel, uint16_t code);
+float acp_channel_current(int channel, int16_t code);
 acp_result_t acp_step(acp_state_t *st, const acp_sample_t *s);
 
 #endif

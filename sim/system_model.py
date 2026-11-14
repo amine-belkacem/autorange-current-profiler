@@ -50,10 +50,16 @@ RELEASE_CAP_C = 4.2e-9
 # INA190 input noise (datasheet 75 nV/rtHz, J1 model 72), white.
 NOISE_V_PER_RTHZ = 75e-9
 
-# ADC: four channels sampled at the same instant.
+# ADC: TI ADS8586S (chosen in J7), six channels sampled at the same instant,
+# 16 bits, bipolar +/-5 V input range only. Our signals are 0.1 to 2.7 V, so
+# about a quarter of the codes are used: 152.6 uV per code, i.e. 3 nA on G1
+# against 19 nA of noise per sample. J4 to J6 first used a generic
+# 0..4.096 V converter (62.5 uV per code).
 ADC_RATE_HZ = 100e3
 ADC_BITS = 16
-ADC_REF_V = 4.096
+ADC_RANGE_V = 5.0
+ADC_LSB_V = 2 * ADC_RANGE_V / 2**ADC_BITS
+ADC_CODE_MIN, ADC_CODE_MAX = -(2 ** (ADC_BITS - 1)), 2 ** (ADC_BITS - 1) - 1
 
 
 @dataclass
@@ -200,7 +206,7 @@ def simulate(profile: Profile, t_stop_s: float, firmware: Callable[[Sample], tup
                 noisy = vsense[seg, k] + rng.normal(0.0, noise_sigma, j + 1 - chunk_start)
                 out[seg, k], amp_state[k] = dyn.response(noisy, dt_s, SUPPLY_DUT_V, amp_state[k])
             chunk_start = j + 1
-            codes = tuple(int(np.clip(round(out[j, k] / ADC_REF_V * (2**ADC_BITS)), 0, 2**ADC_BITS - 1))
+            codes = tuple(int(np.clip(round(out[j, k] / ADC_LSB_V), ADC_CODE_MIN, ADC_CODE_MAX))
                           for k in range(4))
             s = Sample(t=tj, codes=codes, latches=tuple(latches))
             run.samples.append(s)
@@ -219,4 +225,4 @@ def simulate(profile: Profile, t_stop_s: float, firmware: Callable[[Sample], tup
 
 
 def code_to_volts(code: int) -> float:
-    return code * ADC_REF_V / (2**ADC_BITS)
+    return code * ADC_LSB_V

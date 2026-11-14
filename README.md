@@ -19,7 +19,8 @@ Work in progress. Every number below comes from simulation; nothing has been mea
 | J4 | Gapless reconstruction: INA190 dynamic model, fast system model, firmware reference | done, see below |
 | J5 | Monte Carlo on tolerances, 0–50 °C, cross-range calibration | done, see below |
 | J6 | Firmware core in C (tested against the Python reference), USB frames, host software | done, see below (RP2040 hardware layer waits for the ADC choice) |
-| J7 – J9 | Altium schematic and 4-layer layout, manual vs MCP-assisted design study | planned |
+| J7 | Open parts closed (ADC ADS8586S, 45 mV threshold circuit simulated, clamps, latch, power), schematic plan, J9 protocol frozen; Altium schematic | in progress: [components](docs/j7-components.md), [schematic plan](docs/j7-schematic-plan.md), [J9 protocol](docs/j9-protocol.md) |
+| J8 – J9 | 4-layer layout, manual vs MCP-driven design study | planned |
 | J10 | Real board, calibration against a reference meter, ESP32 measurements | planned |
 
 The full specification, design choices and test plan are in [docs/requirements.md](docs/requirements.md).

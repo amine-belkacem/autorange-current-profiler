@@ -27,7 +27,7 @@ V_CM = 3.3  # common mode assumed by the reference conversion
 
 
 def render() -> str:
-    lsb = sm.ADC_REF_V / (2**sm.ADC_BITS)
+    lsb = sm.ADC_LSB_V
     offset_v = INA190_TRANSFER["offset_v"] + INA190_TRANSFER["cm_v_per_v"] * V_CM
     offset_codes = [offset_v / lsb] * 4
     amps_per_code = [lsb / (GAIN * r) for r in R_SHUNTS_OHM]
@@ -49,7 +49,7 @@ def render() -> str:
 #define ACP_SETTLE_US {round(rc.SETTLE_S * 1e6)}u         /* blanking after an event (J3/J4) */
 #define ACP_DOWN_HOLD_US {round(rc.DOWN_HOLD_S * 1e6)}u     /* current below the lower range this long */
 #define ACP_DOWN_FRACTION {rc.DOWN_FRACTION:.9g}f      /* of the lower range full scale */
-#define ACP_SAT_CODE {sat_code}u        /* ADC code at {rc.SATURATED_V:.3f} V: not trusted from here */
+#define ACP_SAT_CODE {sat_code}         /* ADC code at {rc.SATURATED_V:.3f} V: not trusted from here */
 
 /* Per channel, index 0 = G1 (1 kOhm) ... 3 = G4 (0.1 Ohm) */
 #define ACP_OFFSET_CODES {arr(offset_codes)}

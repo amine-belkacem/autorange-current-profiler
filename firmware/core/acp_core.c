@@ -40,7 +40,7 @@ int acp_active_range(uint8_t latches) {
     return r;
 }
 
-float acp_channel_current(int channel, uint16_t code) {
+float acp_channel_current(int channel, int16_t code) {
     return ((float)code - k_offset_codes[channel - 1]) * k_amps_per_code[channel - 1];
 }
 

@@ -23,7 +23,7 @@ It has one blind spot, and it matters. When a channel's own switch opens, its in
 - the comparators and latches, with a 50 ns reaction;
 - the clamps, as a knee and a resistance;
 - the INA190 as H(s) plus 75 nV/√Hz of input noise;
-- a 16-bit ADC sampling the four channels at once, at 100 kS/s;
+- a 16-bit ADC sampling the four channels at once, at 100 kS/s (since J7 the chosen ADS8586S, ±5 V, 152.6 µV per code; J4 first used a generic 0–4.096 V converter);
 - the firmware in the loop.
 
 It also carries the gate charge measured in ngspice. Closing a switch pushes 13.3 nC down the string. Opening one pulls 8 nC from the supply and 4.2 nC from the DUT capacitor. 40 ms of profile run in 9 s.
@@ -56,7 +56,7 @@ The dip disagrees by 16 %, which is why E7 stays checked on ngspice (J3). For th
 - **3 SETTLING samples**, all at the wake-up, the only up-range. Down-ranges produce none: the coarser channel stays valid while the new one recovers.
 - **26 RANGING samples** (260 µs) on the way back to sleep.
 - **Range sequence:** G1 → G4 at 20.02 ms (hardware), G4 throughout the bursts, then G4 → G3 → G1 at 25.11 and 25.21 ms. No chatter.
-- **E2 on 1 ms averages of the OK samples: the worst window uses 11 % of the limit.** Individual samples miss it 68 times out of 3 971, all of them in G4 at 30 mA, where one sample has 192 µA of noise against a 300 µA tolerance. E2 is written for 1 ms averages for exactly this reason.
+- **E2 on 1 ms averages of the OK samples: the worst window uses 12 % of the limit** (11.1 % with the generic ADC of J4, 11.5 % with the ADS8586S of J7). Individual samples miss it 65 times out of 3 971, all of them in G4 at 30 mA, where one sample has 192 µA of noise against a 300 µA tolerance. E2 is written for 1 ms averages for exactly this reason.
 - **Charge over the 40 ms cycle: +0.076 %** (480.71 µC measured, 480.35 µC drawn by the DUT).
 
 ![range changes](figures/j4_range_changes.png)

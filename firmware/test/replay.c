@@ -53,7 +53,7 @@ int main(int argc, char **argv) {
     acp_state_t st;
     acp_init(&st);
     acp_result_t batch[ACP_FRAME_RECORDS];
-    uint16_t batch_vdut[ACP_FRAME_RECORDS];
+    int16_t batch_vdut[ACP_FRAME_RECORDS];
     unsigned in_batch = 0;
     uint16_t seq = 0;
     uint8_t packet[ACP_FRAME_BYTES];
@@ -64,9 +64,10 @@ int main(int argc, char **argv) {
     while (fgets(line, sizeof line, in)) {
         if (line[0] == '#' || line[0] == '\n') continue;
         uint64_t t_us;
-        unsigned c[4], latches, vdut, channel, range, flag, clear;
+        int c[4], vdut;
+        unsigned latches, channel, range, flag, clear;
         double current;
-        int got = sscanf(line, "%" SCNu64 ",%u,%u,%u,%u,%u,%u,%lf,%u,%u,%u,%u", &t_us, &c[0], &c[1], &c[2],
+        int got = sscanf(line, "%" SCNu64 ",%d,%d,%d,%d,%u,%d,%lf,%u,%u,%u,%u", &t_us, &c[0], &c[1], &c[2],
                          &c[3], &latches, &vdut, &current, &channel, &range, &flag, &clear);
         if (got != 12) {
             fprintf(stderr, "bad line %ld in %s\n", n + 1, argv[1]);
@@ -74,7 +75,7 @@ int main(int argc, char **argv) {
             if (frames) fclose(frames);
             return 2;
         }
-        acp_sample_t s = {t_us, {(uint16_t)c[0], (uint16_t)c[1], (uint16_t)c[2], (uint16_t)c[3]}, (uint8_t)latches};
+        acp_sample_t s = {t_us, {(int16_t)c[0], (int16_t)c[1], (int16_t)c[2], (int16_t)c[3]}, (uint8_t)latches};
         acp_result_t r = acp_step(&st, &s);
 
         const double diff = fabs((double)r.current_a - current);
@@ -91,7 +92,7 @@ int main(int argc, char **argv) {
             ++failures;
         }
         if (frames) {
-            batch_vdut[in_batch] = (uint16_t)vdut;
+            batch_vdut[in_batch] = (int16_t)vdut;
             batch[in_batch++] = r;
             if (in_batch == ACP_FRAME_RECORDS) {
                 acp_frame_pack(packet, batch, batch_vdut, in_batch, seq++);

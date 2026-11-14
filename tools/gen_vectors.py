@@ -56,7 +56,7 @@ def scenarios():
 
 
 def write(name: str, run: sm.Run) -> Path:
-    lsb = sm.ADC_REF_V / (2**sm.ADC_BITS)
+    lsb = sm.ADC_LSB_V
     vdut = np.interp([s.t for s in run.samples], run.t, run.v_dut)
     lines = ["# t_us,c1,c2,c3,c4,latches,vdut_code,current_a,channel,range,flag,clear_mask"]
     for s, o, v in zip(run.samples, run.firmware_out, vdut):

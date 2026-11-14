@@ -15,7 +15,7 @@ static void put_u16(uint8_t *p, uint16_t v) {
     p[1] = (uint8_t)(v >> 8);
 }
 
-size_t acp_frame_pack(uint8_t out[ACP_FRAME_BYTES], const acp_result_t *res, const uint16_t *vdut_codes,
+size_t acp_frame_pack(uint8_t out[ACP_FRAME_BYTES], const acp_result_t *res, const int16_t *vdut_codes,
                       unsigned n, uint16_t seq) {
     if (n == 0 || n > ACP_FRAME_RECORDS) {
         return 0;

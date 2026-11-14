@@ -36,7 +36,7 @@
 
 /* Packs n (1..13) results with the V_DUT ADC code of each sample.
  * Returns ACP_FRAME_BYTES, or 0 if n is out of range. */
-size_t acp_frame_pack(uint8_t out[ACP_FRAME_BYTES], const acp_result_t *res, const uint16_t *vdut_codes,
+size_t acp_frame_pack(uint8_t out[ACP_FRAME_BYTES], const acp_result_t *res, const int16_t *vdut_codes,
                       unsigned n, uint16_t seq);
 
 #endif

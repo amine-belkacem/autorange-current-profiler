@@ -47,7 +47,9 @@ class VendorModel:
 
 
 def _pspice_params_to_ngspice(text: str) -> str:
-    lines = [re.sub(r"[ \t]+", " ", line).strip() for line in text.split("\n")]
+    # PSpice also allows trailing ";" comments, which would stop the
+    # ".param NAME VALUE" rewrite below from matching the line.
+    lines = [re.sub(r"[ \t]+", " ", line.split(";")[0]).strip() for line in text.split("\n")]
     text = "\n".join(lines)
     return re.sub(r"(?im)^(\.param) (\w+) ([^=\s]+)$", r"\1 \2=\3", text)
 
@@ -97,6 +99,15 @@ MODELS = (
         sha256="deb06d5529356033ea8a936c9f369a19b45a2040a8280787aeb24401f6e2266c",
         member="CSD13306W.LIB",
         dest="csd13306w.lib",
+        pspice_params=True,
+    ),
+    VendorModel(
+        part="CSD17483F4",
+        # Small N-MOSFET (FemtoFET) for the threshold current sinks (J7).
+        url="https://www.ti.com/lit/zip/SLPM078",
+        sha256="8f90ddca6853f8e1c380c55ae4c3150a940fee226a360daac70853f9886739cc",
+        member="CSD17483F4.lib",
+        dest="csd17483f4.lib",
         pspice_params=True,
     ),
     VendorModel(

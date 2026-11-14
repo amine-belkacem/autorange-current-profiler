@@ -9,16 +9,16 @@
 #define ACP_SETTLE_US 25u         /* blanking after an event (J3/J4) */
 #define ACP_DOWN_HOLD_US 100u     /* current below the lower range this long */
 #define ACP_DOWN_FRACTION 0.7f      /* of the lower range full scale */
-#define ACP_SAT_CODE 64736u        /* ADC code at 4.046 V: not trusted from here */
+#define ACP_SAT_CODE 32310         /* ADC code at 4.930 V: not trusted from here */
 
 /* Per channel, index 0 = G1 (1 kOhm) ... 3 = G4 (0.1 Ohm) */
-#define ACP_OFFSET_CODES {1599.63001f, 1599.63001f, 1599.63001f, 1599.63001f}
-#define ACP_AMPS_PER_CODE {1.25007026e-09f, 2.50014052e-08f, 6.25035129e-07f, 1.25007026e-05f}
+#define ACP_OFFSET_CODES {655.208453f, 655.208453f, 655.208453f, 655.208453f}
+#define ACP_AMPS_PER_CODE {3.05192934e-09f, 6.10385869e-08f, 1.52596467e-06f, 3.05192934e-05f}
 #define ACP_FULL_SCALE_A {5e-05f, 0.001f, 0.025f, 0.5f}
 /* 3 sigma of one sample's noise; divided by sqrt(n) for an n-sample mean */
 #define ACP_NOISE_MARGIN_A {5.75592328e-08f, 1.15118466e-06f, 2.87796164e-05f, 0.000575592328f}
 
 /* V_DUT channel: ADC code to 0.1 mV units for the packet header */
-#define ACP_VDUT_UNITS_PER_CODE 0.625f
+#define ACP_VDUT_UNITS_PER_CODE 1.52587891f
 
 #endif

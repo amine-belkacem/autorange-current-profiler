@@ -33,11 +33,11 @@
     ]
   ],
   "one_ms_windows": 40,
-  "worst_window_error_over_limit": 0.11137083323552589,
+  "worst_window_error_over_limit": 0.11529598756056822,
   "single_ok_samples_outside_e2": 65,
   "charge_dut_c": 0.0004803499994999991,
-  "charge_measured_c": 0.00048071343955933545,
-  "charge_error_rel": 0.0007566150925673032,
+  "charge_measured_c": 0.0004807169218527106,
+  "charge_error_rel": 0.0007638645843519587,
   "noise_per_sample_a": [
     1.9186410930821346e-08,
     3.837282186164269e-07,
